@@ -591,6 +591,8 @@ FocusScope {
 
     HintBar {
         visible: NavigationManager.isGameListVisible() && !splash.running
+        && !(AppState.currentScreen === Enums.screenSearch
+        && AppState.searchZone !== "results")
         anchors.left: parent.left
         anchors.bottom: parent.bottom
         anchors.leftMargin: Math.max(4, Math.round(PocketMetrics.margin * 0.25))

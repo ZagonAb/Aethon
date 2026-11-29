@@ -6,6 +6,7 @@
 //
 // https://creativecommons.org/licenses/by-nc-sa/4.0/
 import QtQuick 2.15
+import QtGraphicalEffects 1.15
 import "../App"
 import "../Layout"
 import "../Components"
@@ -42,6 +43,13 @@ FocusScope {
     readonly property real scrollBarMargin: 6
 
     readonly property bool isTiny: SettingsManager.activeContext === "tiny4x3"
+
+    property int _favRev: 0
+
+    Connections {
+        target: NavigationManager
+        function onFavoriteToggled() { root._favRev++; }
+    }
 
     property var historyEntries: []
     property bool showHistory: false
@@ -944,15 +952,66 @@ FocusScope {
             spacing: 2
 
             delegate: Rectangle {
+                id: rowRect
                 property var entry: modelData
                 width: resultsView.width
                 height: PocketMetrics.bodySize * 5.2
                 color: index === resultsView.currentIndex ? colors.card : "transparent"
-                radius: 4
+                radius: EffectsManager.r(4);
+                clip: true
+
+                readonly property bool isCurrent: index === resultsView.currentIndex
+                readonly property bool isFav: {
+                    var rev = root._favRev;
+                    return !!(entry.game && entry.game.favorite === true);
+                }
 
                 Behavior on color {
                     enabled: EffectsManager.animationsEnabled
                     ColorAnimation { duration: EffectsManager.dur(140) }
+                }
+
+                Item {
+                    id: favoriteWatermark
+                    anchors.right: parent.right
+                    anchors.rightMargin: rowRect.isFav ? -height * 0.5 : -height * 1.1
+                    anchors.verticalCenter: parent.verticalCenter
+                    width: parent.height
+                    height: width
+                    opacity: !rowRect.isCurrent ? 0 : (rowRect.isFav ? 0.28 : 0.10)
+
+                    Behavior on anchors.rightMargin {
+                        enabled: EffectsManager.animationsEnabled
+                        NumberAnimation { duration: EffectsManager.dur(300); easing.type: Easing.OutCubic }
+                    }
+                    Behavior on opacity {
+                        enabled: EffectsManager.animationsEnabled
+                        NumberAnimation { duration: EffectsManager.dur(200); easing.type: Easing.OutQuad }
+                    }
+
+                    Image {
+                        id: favoriteWatermarkIcon
+                        anchors.fill: parent
+                        source: Qt.resolvedUrl("../assets/icons/favorite-star.svg")
+                        fillMode: Image.PreserveAspectFit
+                        mipmap: true
+                        visible: EffectsManager.shaderEffectsEnabled
+                        sourceSize.width: width > 0 ? Math.round(width) : 128
+                        sourceSize.height: height > 0 ? Math.round(height) : 128
+
+                        layer.enabled: EffectsManager.shaderEffectsEnabled
+                        layer.smooth: true
+                        layer.effect: ColorOverlay { color: colors.accent }
+                    }
+
+                    Text {
+                        anchors.centerIn: parent
+                        visible: !EffectsManager.shaderEffectsEnabled || favoriteWatermarkIcon.status !== Image.Ready
+                        text: "\u2605"
+                        color: colors.accent
+                        font.pixelSize: parent.height * 0.8
+                        font.family: SettingsManager.fontFamily
+                    }
                 }
 
                 Column {
@@ -961,8 +1020,7 @@ FocusScope {
                     anchors.verticalCenter: parent.verticalCenter
                     anchors.leftMargin: PocketMetrics.spacing * 0.7
                     anchors.rightMargin: PocketMetrics.spacing * 0.7
-                    spacing: 4
-
+                    spacing: PocketMetrics.spacing * 0.5
                     Item {
                         width: parent.width
                         height: Math.max(titleText.implicitHeight, collectionText.implicitHeight)
