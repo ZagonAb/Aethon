@@ -370,7 +370,7 @@ QtObject {
         settings_custom_theme_border: "Borda",
         settings_custom_theme_save: "SALVAR",
         settings_custom_theme_cancel: "CANCELAR",
-        settings_custom_theme_hint: "↑/↓ canal  ←/→ valor  L1/R1 R-G-B  Tab nome  A aceitar  B cancelar",
+        settings_custom_theme_hint: "{up}{down}: canal | {left}{right}: valor | {prev}{next}: R-G-B | {accept}: aceitar | {cancel}: cancelar",
         settings_custom_theme_name_placeholder: "Meu Tema Personalizado",
         settings_custom_theme_preview_accent: "Texto na cor de destaque",
         settings_custom_theme_preview_muted: "Texto secundário atenuado",

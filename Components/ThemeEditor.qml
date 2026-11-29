@@ -33,12 +33,15 @@ FocusScope {
     property int componentIndex: 0
     property int buttonIndex: 0
     readonly property bool nameFocused: zone === "name"
+    readonly property bool vkEnabled: SettingsManager.showVirtualKeyboard
+    readonly property bool vkShown: root.visible && root.zone === "name" && root.vkEnabled
     readonly property int channelCount: 6
     property int holdCount: 0
     property real lastAdjustTime: 0
     property int lastAdjustDir: 0
     readonly property real shortSide: Math.min(width, height)
     readonly property bool compact: height < 560
+    readonly property bool tiny: height < 300
     readonly property real margin: Math.round(Math.min(PocketMetrics.margin, shortSide * 0.05))
     readonly property real gap: Math.round(Math.max(6, Math.min(PocketMetrics.spacing * (compact ? 0.5 : 0.75), shortSide * 0.025)))
     readonly property real titleFont: Math.round(Math.max(16, Math.min(PocketMetrics.titleSize, shortSide * 0.06)))
@@ -47,15 +50,15 @@ FocusScope {
     readonly property real channelSpacing: Math.round(gap * (compact ? 0.3 : 0.5))
     readonly property real rowHeight: {
         var free = flick.height - 8 - previewHeight - fieldHeight - gap * 2 - channelSpacing * (channelCount - 1);
-        return Math.round(Math.min(56, Math.max(36, free / channelCount)));
+        return Math.round(Math.min(56, Math.max(root.tiny ? 26 : 36, free / channelCount)));
     }
     readonly property real previewTitleFont: Math.round(titleFont * (compact ? 0.85 : 1.05))
     readonly property real previewBodyFont: compact ? smallFont : bodyFont
     readonly property real previewSmallFont: Math.max(10, compact ? smallFont - 2 : smallFont)
-    readonly property real previewTextHeight: Math.ceil((previewTitleFont + previewBodyFont + previewSmallFont) * 1.25) + 4
-    readonly property real previewHeight: Math.round(Math.max(Math.min(120, Math.max(56, shortSide * (compact ? 0.12 : 0.13))), previewTextHeight + gap * 1.2))
-    readonly property real fieldHeight: Math.round(Math.max(34, bodyFont * (compact ? 2.3 : 2.6)))
-    readonly property real buttonHeight: Math.round(Math.max(34, bodyFont * (compact ? 2.2 : 2.4)))
+    readonly property real previewTextHeight: Math.ceil((previewTitleFont + previewBodyFont + previewSmallFont) * (tiny ? 1.12 : 1.25)) + (tiny ? 2 : 4)
+    readonly property real previewHeight: Math.round(Math.max(Math.min(120, Math.max(tiny ? 40 : 56, shortSide * (compact ? 0.12 : 0.13))), previewTextHeight + gap * 1.2))
+    readonly property real fieldHeight: Math.round(Math.max(tiny ? 26 : 34, bodyFont * (compact ? 2.3 : 2.6)))
+    readonly property real buttonHeight: Math.round(Math.max(tiny ? 22 : 28, bodyFont * (compact ? 1.8 : 2.0)))
     readonly property real headerBand: Math.round(Math.min(PocketMetrics.headerHeight, height * 0.10))
     readonly property real panelWidth: Math.min(width - margin * 2, shortSide * 1.5)
     readonly property var channelNames: [
@@ -97,6 +100,7 @@ FocusScope {
     function close() {
         root.zone = "channels";
         root.buttonIndex = 0;
+        vk.focus = false;
         nameInput.focus = false;
         root.focus = false;
         root.visible = false;
@@ -105,9 +109,10 @@ FocusScope {
 
     function setZone(z) {
         root.zone = z;
-        if (z === "name") {
+        if (z === "name" && !root.vkEnabled) {
             nameInput.forceActiveFocus();
         } else {
+            vk.focus = false;
             nameInput.focus = false;
             root.forceActiveFocus();
         }
@@ -238,7 +243,11 @@ FocusScope {
 
     function ensureActiveVisible() {
         if (root.zone === "buttons") return;
-        if (root.zone === "name") { root.scrollTo(0); return; }
+        if (root.zone === "name") {
+            if (root.vkShown) root.scrollTo(nameBox.mapToItem(flick.contentItem, 0, 0).y - root.gap);
+            else root.scrollTo(0);
+            return;
+        }
 
         var item = channelRepeater.itemAt(root.channelIndex);
         if (!item) return;
@@ -360,9 +369,9 @@ FocusScope {
                         width: Math.max(root.bodyFont * 7, btnText.width + root.gap * 3)
                         height: root.buttonHeight
                         radius: 4
-                        color: focused ? root.cardColor : "transparent"
+                        color: focused ? Qt.rgba(root.accentColor.r, root.accentColor.g, root.accentColor.b, 0.16) : "transparent"
                         border.color: focused ? root.accentColor : root.borderColor
-                        border.width: focused ? 3 : 1
+                        border.width: 1
 
                         Text {
                             id: btnText
@@ -378,14 +387,12 @@ FocusScope {
                 }
             }
 
-            Text {
+            HintBar {
                 width: parent.width
-                horizontalAlignment: Text.AlignHCenter
-                wrapMode: Text.WordWrap
                 text: Language.t("settings_custom_theme_hint")
+                textSize: root.smallFont
                 color: root.mutedColor
-                font.pixelSize: root.smallFont
-                font.family: SettingsManager.fontFamily
+                contentOpacity: 1.0
             }
         }
 
@@ -413,7 +420,7 @@ FocusScope {
                     height: root.previewHeight
                     color: root.bgColor
                     border.color: root.borderColor
-                    border.width: 2
+                    border.width: 1
                     radius: 6
 
                     Row {
@@ -461,7 +468,7 @@ FocusScope {
                     height: root.fieldHeight
                     color: root.cardColor
                     border.color: root.nameFocused ? root.accentColor : root.borderColor
-                    border.width: root.nameFocused ? 3 : 1
+                    border.width: 1
                     radius: 4
 
                     TextInput {
@@ -488,7 +495,7 @@ FocusScope {
                             font.pixelSize: parent.font.pixelSize
                             font.family: parent.font.family
                             verticalAlignment: Text.AlignVCenter
-                            visible: nameInput.text === "" && !nameInput.activeFocus
+                            visible: nameInput.text === "" && !nameInput.activeFocus && !root.vkShown
                         }
 
                         Keys.onPressed: function(event) {
@@ -505,6 +512,24 @@ FocusScope {
                                 event.accepted = true;
                             root.activate();
                                 }
+                        }
+                    }
+
+                    Rectangle {
+                        id: vkCursor
+                        visible: root.vkShown
+                        x: nameInput.x + nameInput.cursorRectangle.x
+                        y: nameInput.y + nameInput.cursorRectangle.y
+                        width: Math.max(2, Math.round(nameInput.font.pixelSize * 0.55))
+                        height: nameInput.cursorRectangle.height
+                        color: root.accentColor
+                        opacity: 0.7
+
+                        SequentialAnimation on opacity {
+                            loops: Animation.Infinite
+                            running: vkCursor.visible && EffectsManager.loopingAnimationsEnabled
+                            NumberAnimation { to: 0.15; duration: 450 }
+                            NumberAnimation { to: 0.7; duration: 450 }
                         }
                     }
                 }
@@ -528,7 +553,7 @@ FocusScope {
                             color: selected ? root.cardColor : "transparent"
                             radius: 4
                             border.color: selected ? root.accentColor : "transparent"
-                            border.width: 2
+                            border.width: 1
 
                             Text {
                                 id: chLabel
@@ -611,12 +636,12 @@ FocusScope {
                                             anchors.margins: -2
                                             color: "transparent"
                                             border.color: "#ffffff"
-                                            border.width: 2
+                                            border.width: 1
                                             radius: 4
                                             visible: cell.active
                                             Rectangle {
                                                 anchors.fill: parent
-                                                anchors.margins: 2
+                                                anchors.margins: 1
                                                 color: "transparent"
                                                 border.color: "#000000"
                                                 border.width: 1
@@ -652,6 +677,28 @@ FocusScope {
                 ? (parent.height - height) * flick.contentY / (flick.contentHeight - flick.height)
                 : 0
             }
+        }
+    }
+
+    VirtualKeyboard {
+        id: vk
+        anchors.fill: parent
+        visible: root.vkShown
+        active: root.vkShown
+        target: nameInput
+        showSearchButton: true
+        showHideButton: false
+        bottomGap: root.gap
+        submitLabel: "OK"
+        submitEnabled: true
+
+        onSubmitted: root.activate()
+
+        onCanceled: {
+            SoundEngine.back();
+            root.channelIndex = 0;
+            root.setZone("channels");
+            root.ensureActiveVisible();
         }
     }
 

@@ -370,11 +370,11 @@ QtObject {
         settings_custom_theme_border: "Borde",
         settings_custom_theme_save: "GUARDAR",
         settings_custom_theme_cancel: "CANCELAR",
-        settings_custom_theme_hint: "↑/↓ canal  ←/→ valor  L1/R1 R-G-B  Tab nombre  A aceptar  B cancelar",
         settings_custom_theme_name_placeholder: "Mi Tema Personalizado",
         settings_custom_theme_preview_accent: "Texto de color de acento",
         settings_custom_theme_preview_muted: "Texto secundario atenuado",
         settings_home_cards_overflow: "Activa, pero no cabe. Reducí 'Font Size per Screen → Home'",
+        settings_custom_theme_hint: "{up}{down}: canal | {left}{right}: valor | {prev}{next}: R-G-B | {accept}: aceptar | {cancel}: cancelar",
 
         placeholder_not_implemented_suffix: "(no implementado todavía)",
         placeholder_section_prefix: "sección:",

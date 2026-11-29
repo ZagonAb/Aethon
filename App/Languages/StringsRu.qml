@@ -373,7 +373,7 @@ QtObject {
         settings_custom_theme_border: "Граница",
         settings_custom_theme_save: "СОХРАНИТЬ",
         settings_custom_theme_cancel: "ОТМЕНА",
-        settings_custom_theme_hint: "↑/↓ канал  ←/→ значение  L1/R1 R-G-B  Tab имя  A принять  B отмена",
+        settings_custom_theme_hint: "{up}{down}: канал | {left}{right}: значение | {prev}{next}: R-G-B | {accept}: принять | {cancel}: отмена",
         settings_custom_theme_name_placeholder: "Моя тема",
         settings_custom_theme_preview_accent: "Текст акцентного цвета",
         settings_custom_theme_preview_muted: "Приглушённый вторичный текст",

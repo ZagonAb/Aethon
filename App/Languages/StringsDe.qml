@@ -370,7 +370,7 @@ QtObject {
         settings_custom_theme_border: "Rahmen",
         settings_custom_theme_save: "SPEICHERN",
         settings_custom_theme_cancel: "ABBRECHEN",
-        settings_custom_theme_hint: "↑/↓ Kanal  ←/→ Wert  L1/R1 R-G-B  Tab Name  A übernehmen  B abbrechen",
+        settings_custom_theme_hint: "{up}{down}: Kanal | {left}{right}: Wert | {prev}{next}: R-G-B | {accept}: Bestätigen | {cancel}: Abbrechen",
         settings_custom_theme_name_placeholder: "Mein eigenes Thema",
         settings_custom_theme_preview_accent: "Text in Akzentfarbe",
         settings_custom_theme_preview_muted: "Gedämpfter Sekundärtext",
