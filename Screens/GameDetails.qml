@@ -75,8 +75,8 @@ FocusScope {
 
     readonly property var actions: {
         var base = (ResponsiveManager.aspectProfile === Enums.profileWide)
-        ? ["previous", "play", "next"]
-        : ["play"];
+        ? ["previous", "play", "lists", "next"]
+        : ["play", "lists"];
         if (RetroAchievements.raState === "found" && RetroAchievements.raNumAchievements > 0)
             base = base.concat(["trophies"]);
         return base;
@@ -296,6 +296,9 @@ FocusScope {
     }
 
     Keys.onPressed: {
+        if (listPicker.opened) return;
+        if (listPicker.visible) return;
+
         if (api.keys.isDetails(event)) {
             event.accepted = true;
             if (!event.isAutoRepeat)
@@ -318,10 +321,18 @@ FocusScope {
                 SoundEngine.scroll();
                 root.lastStepDirection = 1;
                 root.stepGame(1);
+            } else if (action === "lists") {
+                SoundEngine.select();
+                listPicker.open(root.game);
             } else if (action === "trophies") {
                 if (!settleGate.settling)
                     NavigationManager.enterAchievements();
             }
         }
+    }
+
+    ListPicker {
+        id: listPicker
+        onClosed: root.forceActiveFocus()
     }
 }

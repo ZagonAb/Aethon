@@ -32,6 +32,8 @@ QtObject {
     readonly property int screenGameInspector: 18
     readonly property int screenAbout: 19
     readonly property int screenStatistics: 20
+    readonly property int screenMyLists: 21
+    readonly property int screenListGames: 22
     readonly property int sectionAll: 0
     readonly property int sectionRecent: 1
     readonly property int sectionFavorites: 2
@@ -82,6 +84,8 @@ QtObject {
             case root.screenGameInspector: return "GAME_INSPECTOR";
             case root.screenAbout: return "ABOUT";
             case root.screenStatistics: return "STATISTICS";
+            case root.screenMyLists: return "MY_LISTS";
+            case root.screenListGames: return "LIST_GAMES";
             default: return "UNKNOWN(" + value + ")";
         }
     }

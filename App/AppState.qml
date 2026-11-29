@@ -20,6 +20,8 @@ QtObject {
     property string currentCategorySubValue: ""
     property bool librarySectionChosen: false
     property int homeIndex: 0
+    property string currentUserListId: ""
+    property string myListsSelectedId: ""
     property bool homeContinueOverflow: false
     property bool homeRandomOverflow: false
     property var calendarSelectedDate: ({ y: 0, m: 0, d: 0 })
@@ -162,6 +164,8 @@ QtObject {
         root.searchSearched = false;
         root.searchZone = "input";
         root.searchCurrentIndex = 0;
+        root.currentUserListId = "";
+        root.myListsSelectedId = "";
     }
 
     function snapshot() {
@@ -184,6 +188,11 @@ QtObject {
             galleryGridIndex: root.galleryGridIndex,
             toolsIndex: root.toolsIndex,
             homeIndex: root.homeIndex,
+            currentUserListId: root.currentUserListId,
+            cameFromUserList: root.currentScreen === Enums.screenGameDetails
+                && root.currentUserListId !== ""
+                && NavigationManager.history.length > 0
+                && NavigationManager.history[NavigationManager.history.length - 1].screen === Enums.screenListGames,
             cameFromGallery: !!root.galleryCurrentGame
         };
     }

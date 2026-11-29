@@ -121,7 +121,7 @@ QtObject {
 
     readonly property var bgEffects: ["abyssal", "ribbon", "digitalrain",
     "starfield", "hexgrid", "softbokeh",
-    "retrogrid"]
+    "retrogrid", "pixelmosaic"]
 
     readonly property string backgroundEffect: {
         var u = SettingsManager.fxBackgroundEffect;

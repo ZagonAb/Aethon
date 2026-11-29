@@ -20,6 +20,7 @@ FocusScope {
     property int artIndex: 0
     property int topbarIndex: 0
     property int toolsIndex: 0
+    property int myListsIndex: 0
     property int effectsIndex: 0
     property int backgroundEffectIndex: 0
     readonly property real scaleFontFrom: 0.45
@@ -199,11 +200,21 @@ FocusScope {
     ["auto"].concat((EffectsManager && EffectsManager.bgEffects) || [])
 
     property var toolsModel: [
+        { key: "showToolMyLists", labelKey: "settings_tools_my_lists", type: "boolean" },
+        { key: "myListsVisibility", labelKey: "settings_tools_my_lists_defaults", type: "submenu",
+            target: "myListsVisibility", requires: "showToolMyLists" },
         { key: "showToolWeather", labelKey: "settings_tools_weather", type: "boolean" },
         { key: "showToolMetadata", labelKey: "settings_tools_metadata", type: "boolean" },
         { key: "showToolStatistics", labelKey: "settings_tools_statistics", type: "boolean" },
         { key: "showToolCalendar", labelKey: "settings_tools_calendar", type: "boolean" },
         { key: "showToolGallery", labelKey: "settings_tools_gallery", type: "boolean" }
+    ]
+
+    property var myListsModel: [
+        { key: "showListBacklog", labelKey: "settings_lists_backlog", type: "boolean" },
+        { key: "showListWishlist", labelKey: "settings_lists_wishlist", type: "boolean" },
+        { key: "showListPlaying", labelKey: "settings_lists_playing", type: "boolean" },
+        { key: "showListCompleted", labelKey: "settings_lists_completed", type: "boolean" }
     ]
 
     property var screenFontModel: [
@@ -237,7 +248,9 @@ FocusScope {
         { key: Enums.screenRACredentials },
         { key: Enums.screenAchievements },
         { key: Enums.screenRAGames },
-        { key: "gallery" }
+        { key: "gallery" },
+        { key: "myLists" },
+        { key: "myListsGames" }
     ]
 
     property var artModel: [
@@ -331,6 +344,7 @@ FocusScope {
         if (value === "hexgrid") return "Hexgrid";
         if (value === "softbokeh") return "Soft Bokeh";
         if (value === "retrogrid") return "Retro Grid";
+        if (value === "pixelmosaic") return "Pixel Mosaic";
         return value;
     }
 
@@ -424,6 +438,36 @@ FocusScope {
         return fromIdx;
     }
 
+    function toolsItemEnabled(idx) {
+        var item = root.toolsModel[idx];
+        if (!item) return false;
+        if (item.requires) return SettingsManager[item.requires] === true;
+        return true;
+    }
+
+    function toolsNextEnabled(fromIdx, delta) {
+        var n = root.toolsModel.length;
+        var i = fromIdx + delta;
+        while (i >= 0 && i < n) {
+            if (root.toolsItemEnabled(i)) return i;
+            i += delta;
+        }
+        return fromIdx;
+    }
+
+    function displayToolsValue(item) {
+        if (!item) return "";
+        if (item.type === "boolean")
+            return SettingsManager[item.key] ? Language.t("settings_on") : Language.t("settings_off");
+        if (item.key === "myListsVisibility") {
+            var shown = 0;
+            for (var i = 0; i < root.myListsModel.length; i++)
+                if (SettingsManager[root.myListsModel[i].key]) shown++;
+            return shown + "/" + root.myListsModel.length + "  \u203A";
+        }
+        return "";
+    }
+
     function formatScale(value) {
         if (value === undefined || value === null) return "—";
         return value.toFixed(2) + "×";
@@ -456,6 +500,8 @@ FocusScope {
                 case "favorites": return Language.t("settings_screen_favorites_games");
                 case "longplays": return Language.t("settings_screen_longplays_games");
                 case "gallery": return Language.t("settings_screen_gallery");
+                case "myLists": return Language.t("settings_screen_my_lists");
+                case "myListsGames": return Language.t("settings_screen_my_lists_games");
                 default: return key;
             }
         }
@@ -542,7 +588,7 @@ FocusScope {
             }
         } else if (root.currentView === "backgroundEffect") {
             SoundEngine.back();
-        } else if (root.currentView === "toolsVisibility") {
+        } else if (root.currentView === "toolsVisibility" || root.currentView === "myListsVisibility") {
             SoundEngine.back();
         }
     }
@@ -736,6 +782,7 @@ FocusScope {
                 if (root.currentView === "effects") return Language.t("settings_effects_label");
                 if (root.currentView === "backgroundEffect") return Language.t("settings_effects_background_effect");
                 if (root.currentView === "toolsVisibility") return Language.t("settings_tools_label");
+                if (root.currentView === "myListsVisibility") return Language.t("settings_tools_my_lists_defaults");
                 return Language.t("settings_title");
             }
             color: colors.fg
@@ -1294,9 +1341,11 @@ FocusScope {
                     width: toolsView.width
                     height: root.rowHeight
 
+                    readonly property bool itemEnabled: root.toolsItemEnabled(index)
+
                     Rectangle {
                         anchors.fill: parent; radius: EffectsManager.r(6); color: colors.accent
-                        opacity: index === toolsView.currentIndex ? 0.16 : 0
+                        opacity: (index === toolsView.currentIndex && parent.itemEnabled) ? 0.16 : 0
                         Behavior on opacity { NumberAnimation { duration: 120 } }
                     }
 
@@ -1304,7 +1353,81 @@ FocusScope {
                         width: 4; radius: EffectsManager.r(2); color: colors.accent
                         anchors.left: parent.left; anchors.top: parent.top; anchors.bottom: parent.bottom
                         anchors.margins: 6
-                        opacity: index === toolsView.currentIndex ? 1.0 : 0.0
+                        opacity: (index === toolsView.currentIndex && parent.itemEnabled) ? 1.0 : 0.0
+                        Behavior on opacity { NumberAnimation { duration: 120 } }
+                    }
+
+                    Text {
+                        text: Language.t(modelData.labelKey)
+                        color: parent.itemEnabled ? colors.fg : colors.muted
+                        opacity: parent.itemEnabled ? 1.0 : 0.4
+                        font.pixelSize: PocketMetrics.bodySize
+                        font.bold: true
+                        font.family: SettingsManager.fontFamily
+                        anchors.left: parent.left
+                        anchors.leftMargin: 12
+                        anchors.verticalCenter: parent.verticalCenter
+                        width: parent.width * 0.6
+
+                        Behavior on opacity { NumberAnimation { duration: 120 } }
+                    }
+
+                    Text {
+                        text: root.displayToolsValue(modelData)
+                        color: parent.itemEnabled ? colors.accent : colors.muted
+                        opacity: parent.itemEnabled ? 1.0 : 0.4
+                        font.pixelSize: PocketMetrics.bodySize
+                        font.bold: true
+                        font.family: SettingsManager.fontFamily
+                        anchors.right: parent.right
+                        anchors.rightMargin: 12
+                        anchors.verticalCenter: parent.verticalCenter
+
+                        Behavior on opacity { NumberAnimation { duration: 120 } }
+                    }
+                }
+            }
+
+            ScrollIndicator {
+                listView: toolsView
+                visibleRows: toolsView.visibleRows
+                scrollFraction: toolsView.scrollFraction
+                totalCount: toolsView.count
+                trackColor: colors.card
+                thumbColor: colors.accent
+                barWidth: root.scrollBarWidth
+            }
+
+            ListView {
+                id: myListsView
+                anchors.left: parent.left
+                anchors.top: parent.top
+                anchors.bottom: parent.bottom
+                width: parent.width - root.scrollBarWidth - root.scrollBarMargin
+                clip: true
+                model: root.myListsModel
+                visible: root.currentView === "myListsVisibility"
+                currentIndex: root.myListsIndex
+                highlightMoveDuration: 120
+
+                readonly property int visibleRows: Math.max(1, Math.floor(height / root.rowHeight))
+                readonly property real scrollFraction: count > visibleRows ? currentIndex / (count - 1) : 0
+
+                delegate: Item {
+                    width: myListsView.width
+                    height: root.rowHeight
+
+                    Rectangle {
+                        anchors.fill: parent; radius: EffectsManager.r(6); color: colors.accent
+                        opacity: index === myListsView.currentIndex ? 0.16 : 0
+                        Behavior on opacity { NumberAnimation { duration: 120 } }
+                    }
+
+                    Rectangle {
+                        width: 4; radius: EffectsManager.r(2); color: colors.accent
+                        anchors.left: parent.left; anchors.top: parent.top; anchors.bottom: parent.bottom
+                        anchors.margins: 6
+                        opacity: index === myListsView.currentIndex ? 1.0 : 0.0
                         Behavior on opacity { NumberAnimation { duration: 120 } }
                     }
 
@@ -1334,10 +1457,10 @@ FocusScope {
             }
 
             ScrollIndicator {
-                listView: toolsView
-                visibleRows: toolsView.visibleRows
-                scrollFraction: toolsView.scrollFraction
-                totalCount: toolsView.count
+                listView: myListsView
+                visibleRows: myListsView.visibleRows
+                scrollFraction: myListsView.scrollFraction
+                totalCount: myListsView.count
                 trackColor: colors.card
                 thumbColor: colors.accent
                 barWidth: root.scrollBarWidth
@@ -1360,7 +1483,9 @@ FocusScope {
         else if (root.currentView === "backgroundEffect")
             root.backgroundEffectIndex = Math.min(root.backgroundEffectModel.length - 1, root.backgroundEffectIndex + 1);
         else if (root.currentView === "toolsVisibility")
-            root.toolsIndex = Math.min(root.toolsModel.length - 1, root.toolsIndex + 1);
+            root.toolsIndex = root.toolsNextEnabled(root.toolsIndex, 1);
+        else if (root.currentView === "myListsVisibility")
+            root.myListsIndex = Math.min(root.myListsModel.length - 1, root.myListsIndex + 1);
     }
 
     Keys.onUpPressed: {
@@ -1378,7 +1503,9 @@ FocusScope {
         else if (root.currentView === "backgroundEffect")
             root.backgroundEffectIndex = Math.max(0, root.backgroundEffectIndex - 1);
         else if (root.currentView === "toolsVisibility")
-            root.toolsIndex = Math.max(0, root.toolsIndex - 1);
+            root.toolsIndex = root.toolsNextEnabled(root.toolsIndex, -1);
+        else if (root.currentView === "myListsVisibility")
+            root.myListsIndex = Math.max(0, root.myListsIndex - 1);
     }
 
     Keys.onLeftPressed: root.tryAdjust(-1)
@@ -1464,8 +1591,27 @@ FocusScope {
             if (root.currentView === "toolsVisibility") {
                 event.accepted = true;
                 var tbi2 = root.toolsModel[root.toolsIndex];
-                if (tbi2 && tbi2.type === "boolean") {
+                if (!tbi2) return;
+                if (tbi2.type === "submenu") {
+                    if (root.toolsItemEnabled(root.toolsIndex)) {
+                        SoundEngine.select();
+                        root.myListsIndex = 0;
+                        root.currentView = tbi2.target;
+                    } else {
+                        SoundEngine.back();
+                    }
+                } else if (tbi2.type === "boolean") {
                     SettingsManager[tbi2.key] = !SettingsManager[tbi2.key];
+                    SettingsManager.save();
+                    SoundEngine.select();
+                }
+                return;
+            }
+            if (root.currentView === "myListsVisibility") {
+                event.accepted = true;
+                var mli = root.myListsModel[root.myListsIndex];
+                if (mli && mli.type === "boolean") {
+                    SettingsManager[mli.key] = !SettingsManager[mli.key];
                     SettingsManager.save();
                     SoundEngine.select();
                 }
@@ -1479,6 +1625,11 @@ FocusScope {
             if (event.isAutoRepeat) return;
             if (root.currentView === "backgroundEffect") {
                 root.currentView = "effects";
+                SoundEngine.back();
+                return;
+            }
+            if (root.currentView === "myListsVisibility") {
+                root.currentView = "toolsVisibility";
                 SoundEngine.back();
                 return;
             }

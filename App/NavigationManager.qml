@@ -97,7 +97,8 @@ QtObject {
             searchSearchedQuery: AppState.searchSearchedQuery,
             searchSearched: AppState.searchSearched,
             searchZone: AppState.searchZone,
-            searchCurrentIndex: AppState.searchCurrentIndex
+            searchCurrentIndex: AppState.searchCurrentIndex,
+            currentUserListId: AppState.currentUserListId
         };
 
         return snap;
@@ -309,10 +310,25 @@ QtObject {
         });
     }
 
+    function enterMyLists() {
+        root._pushAndApply(function () {
+            AppState.currentScreen = Enums.screenMyLists;
+            AppState.librarySectionChosen = false;
+        });
+    }
+
+    function enterListGames(listId) {
+        root._pushAndApply(function () {
+            AppState.currentUserListId = listId || "";
+            AppState.currentScreen = Enums.screenListGames;
+        });
+    }
+
     function isGameListVisible() {
         var screen = AppState.currentScreen;
 
-        if (screen === Enums.screenRAGames) return true;
+        if (screen === Enums.screenRAGames) return false;
+        if (screen === Enums.screenListGames) return false;
         if (screen === Enums.screenSearch) return AppState.searchResults && AppState.searchResults.length > 0;
         if (screen === Enums.screenLibrary) {
             if (!AppState.librarySectionChosen) return false;
@@ -420,6 +436,15 @@ QtObject {
             return { list: raGames, section: Enums.sectionRALibrary, collection: null, categoryValue: "", categorySubValue: "" };
         }
 
+        if (screen === Enums.screenListGames) {
+            var uList = UserLists.resolvedGames(AppState.currentUserListId);
+            var uGames = [];
+            for (var u = 0; u < uList.length; u++) {
+                if (!uList[u].orphan) uGames.push(uList[u].game);
+            }
+            return { list: uGames, section: Enums.sectionAll, collection: null, categoryValue: "", categorySubValue: "" };
+        }
+
         return {
             list: api.allGames.toVarArray(),
             section: Enums.sectionAll,
@@ -491,25 +516,27 @@ QtObject {
         AppState.cameFromCalendar = previous.cameFromCalendar || false;
         if (previous.homeIndex !== undefined) AppState.selectHomeIndex(previous.homeIndex);
         if (previous.calendarSelectedDate) AppState.calendarSelectedDate = previous.calendarSelectedDate;
-        if (previous.screen === Enums.screenSearch) {
-            AppState.searchQuery = previous.searchQuery || "";
-            AppState.searchResults = previous.searchResults || [];
-            AppState.searchSearchedQuery = previous.searchSearchedQuery || "";
-            AppState.searchSearched = previous.searchSearched === true;
-            AppState.searchZone = previous.searchZone || "input";
-            AppState.searchCurrentIndex = previous.searchCurrentIndex || 0;
-        }
+        if (previous.currentUserListId !== undefined)
+            AppState.currentUserListId = previous.currentUserListId;
+            if (previous.screen === Enums.screenSearch) {
+                AppState.searchQuery = previous.searchQuery || "";
+                AppState.searchResults = previous.searchResults || [];
+                AppState.searchSearchedQuery = previous.searchSearchedQuery || "";
+                AppState.searchSearched = previous.searchSearched === true;
+                AppState.searchZone = previous.searchZone || "input";
+                AppState.searchCurrentIndex = previous.searchCurrentIndex || 0;
+            }
 
-        AppState.currentScreen = previous.screen;
+            AppState.currentScreen = previous.screen;
 
-        if (AppState.currentScreen !== Enums.screenSearch) AppState.preSearchContext = null;
+            if (AppState.currentScreen !== Enums.screenSearch) AppState.preSearchContext = null;
 
-        FocusManager.setFocus(root.computeFocusFor(
-            AppState.currentScreen, AppState.currentSection, AppState.currentCollection,
-            AppState.currentCategoryValue, AppState.currentCategorySubValue
-        ));
+            FocusManager.setFocus(root.computeFocusFor(
+                AppState.currentScreen, AppState.currentSection, AppState.currentCollection,
+                AppState.currentCategoryValue, AppState.currentCategorySubValue
+            ));
 
-        return true;
+            return true;
     }
 
     function computeFocusFor(screen, section, collection, categoryValue, categorySubValue) {
@@ -524,13 +551,14 @@ QtObject {
         if (screen === Enums.screenCalendar) return Enums.focusCalendarGrid;
         if (screen === Enums.screenCalendarDay) return Enums.focusGameCarousel;
         if (screen === Enums.screenWeather) return Enums.focusWeatherSearch;
-
         if (screen === Enums.screenWeatherSettings) return Enums.focusSettingsMenu;
         if (screen === Enums.screenAbout) return Enums.focusSettingsMenu;
-
         if (screen === Enums.screenMetadataInspector) return Enums.focusSettingsMenu;
         if (screen === Enums.screenMetadataList) return Enums.focusGameCarousel;
         if (screen === Enums.screenGameInspector) return Enums.focusGameCarousel;
+        if (screen === Enums.screenMyLists) return Enums.focusSystemCarousel;
+        if (screen === Enums.screenListGames) return Enums.focusGameCarousel;
+        if (screen === Enums.screenStatistics) return Enums.focusSettingsMenu;
 
         if (screen === Enums.screenLibrary) {
             if (collection !== null) return Enums.focusGameCarousel;

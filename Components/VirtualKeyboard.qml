@@ -18,6 +18,7 @@ FocusScope {
     property bool submitEnabled: true
     property bool showSearchButton: true
     property bool showHideButton: true
+    property real bottomGap: PocketMetrics.spacing
 
     signal submitted()
     signal canceled()
@@ -227,7 +228,7 @@ FocusScope {
         id: keyboardContainer
         anchors.horizontalCenter: parent ? parent.horizontalCenter : undefined
         anchors.bottom: parent ? parent.bottom : undefined
-        anchors.bottomMargin: PocketMetrics.spacing + root.panelPad
+        anchors.bottomMargin: root.bottomGap + root.panelPad
         width: root.keyboardWidth
         height: root.keyboardHeight
 

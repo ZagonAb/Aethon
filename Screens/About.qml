@@ -33,6 +33,9 @@ FocusScope {
         if (SettingsManager.showToolCalendar)
             list.push({ id: "calendar", label: Language.t("about_tab_calendar"), text: Language.t("about_calendar_text") });
 
+        if (SettingsManager.showToolMyLists)
+            list.push({ id: "lists", label: Language.t("about_tab_lists"), text: Language.t("about_lists_text") });
+
         list.push({ id: "ra", label: Language.t("about_tab_ra"), text: Language.t("about_ra_text") });
 
         if (SettingsManager.showToolStatistics)

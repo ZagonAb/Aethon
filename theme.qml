@@ -67,6 +67,7 @@ FocusScope {
                 case "hexgrid": return hexgridComponent;
                 case "softbokeh": return softBokehComponent;
                 case "retrogrid": return retroGridComponent;
+                case "pixelmosaic": return pixelMosaicComponent;
                 default: return abyssalComponent;
             }
         }
@@ -381,6 +382,149 @@ FocusScope {
                 }
             }
         }
+
+        Component {
+            id: pixelMosaicComponent
+            Item {
+                id: mosaicRoot
+                anchors.fill: parent
+                opacity: EffectsManager.backgroundAlpha
+
+                readonly property var logoList: [
+                    "assets/icons/aethon/aethon.svg",
+                    "assets/icons/aethon/imagotipo.svg",
+                    "assets/icons/aethon/logotipo-2.svg",
+                    "assets/icons/aethon/logotipo.svg",
+                    "assets/icons/aethon/logotipo-TH.svg",
+                    "assets/icons/aethon/monograma.svg"
+                ]
+                property int currentLogoIndex: 0
+
+                readonly property bool _animated: root.particlesReady && EffectsManager.particlesEnabled
+                && EffectsManager.backgroundAnimated
+
+                Image {
+                    id: logoSourceImage
+                    source: Qt.resolvedUrl(mosaicRoot.logoList[mosaicRoot.currentLogoIndex])
+                    width: 512
+                    height: 512
+                    sourceSize: Qt.size(512, 512)
+                    fillMode: Image.PreserveAspectFit
+                    visible: false
+                    smooth: true
+                }
+
+                ShaderEffectSource {
+                    id: logoTexture
+                    sourceItem: logoSourceImage
+                    hideSource: true
+                    smooth: false
+                }
+
+                ShaderEffect {
+                    id: mosaicShader
+                    anchors.fill: parent
+                    blending: true
+
+                    fragmentShader: Qt.resolvedUrl("assets/shaders/pixelmosaic.frag")
+
+                    property real uTime: 0.0
+                    property real uBuildProgress: mosaicRoot._animated ? mosaicShader._progress : 1.0
+                    property vector2d uResolution: Qt.vector2d(width, height)
+                    property variant uLogoTex: logoTexture
+                    readonly property color _bg: root.colors.bg
+                    readonly property color _accent: root.colors.accent
+                    readonly property color _fg: root.colors.fg
+                    function _lum(c) { return 0.2126 * c.r + 0.7152 * c.g + 0.0722 * c.b; }
+                    readonly property bool _accentUsable: Math.abs(_lum(_accent) - _lum(_bg)) >= 0.12
+
+                    property color uPixelColor: _accentUsable ? _accent : _fg
+                    Behavior on uPixelColor { ColorAnimation { duration: EffectsManager.dur(250) } }
+                    property real uGridRows: 100
+                    property real uPixelGap: 0.0
+                    property real uLogoScale: 0.9
+                    property real uSpeed: 0.3
+                    property int uBuildDuration: 60000
+                    property int uHoldDuration: 90000
+                    property int uUnbuildDuration: 60000
+                    property int uLoopCount: Animation.Infinite
+                    property real uBuildDirection: 0.05
+                    property real uBgActivity: 0.45
+                    property real uLogoBrightness: 0.60
+                    property real uFlashIntensity: 0.9
+                    property real uCenterAlpha: 0.95
+                    property real uEdgeAlpha: 0.25
+                    property real uCenterWidth: 0.50
+                    property real _progress: 0.0
+                    property int _phase: 0
+                    property real _phaseMs: 0
+                    property int _loopsDone: 0
+                    property bool _finished: false
+                    readonly property real _timeRatePerMs: 1000 * uSpeed / 500000
+
+                    function _phaseDur(p) {
+                        switch (p) {
+                            case 0: return uBuildDuration;
+                            case 1: return uHoldDuration;
+                            case 2: return uUnbuildDuration;
+                            default: return 500;
+                        }
+                    }
+
+                    function _ease(t) {
+                        return t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
+                    }
+
+                    function _nextPhase() {
+                        if (_phase === 3) {
+                            mosaicRoot.currentLogoIndex = (mosaicRoot.currentLogoIndex + 1) % mosaicRoot.logoList.length;
+                        } else if (_phase === 4) {
+                            _loopsDone++;
+                            if (uLoopCount > 0 && _loopsDone >= uLoopCount) _finished = true;
+                        }
+                        _phase = (_phase + 1) % 5;
+                    }
+
+                    function _step(dtMs) {
+                        if (_finished) return;
+                        var left = dtMs;
+                        var guard = 0;
+                        while (left > 0 && guard++ < 8) {
+                            var remain = Math.max(1, _phaseDur(_phase)) - _phaseMs;
+                            if (left < remain) {
+                                _phaseMs += left;
+                                left = 0;
+                            } else {
+                                left -= remain;
+                                _phaseMs = 0;
+                                _nextPhase();
+                                if (_finished) break;
+                            }
+                        }
+                        var t = Math.min(1.0, _phaseMs / Math.max(1, _phaseDur(_phase)));
+                        if (_phase === 0) _progress = _ease(t);
+                        else if (_phase === 1) _progress = 1.0;
+                        else if (_phase === 2) _progress = 1.0 - _ease(t);
+                        else _progress = 0.0;
+                    }
+
+                    Timer {
+                        interval: root.particleFrameMs
+                        repeat: true
+                        running: mosaicRoot._animated
+                        property double last: 0
+                        onRunningChanged: if (running) last = Date.now()
+                        onTriggered: {
+                            var now = Date.now();
+                            var dt = Math.min(now - last, 250);
+                            last = now;
+                            mosaicShader.uTime = (mosaicShader.uTime + dt * mosaicShader._timeRatePerMs) % 1000.0;
+                            mosaicShader._step(dt);
+                        }
+                    }
+                }
+            }
+        }
     }
 
     Loader {
@@ -411,6 +555,8 @@ FocusScope {
                 case Enums.screenMetadataList: return "Screens/MetadataList.qml";
                 case Enums.screenGameInspector: return "Screens/GameInspector.qml";
                 case Enums.screenAbout: return "Screens/About.qml";
+                case Enums.screenMyLists: return "Screens/MyLists.qml";
+                case Enums.screenListGames: return "Screens/ListGames.qml";
                 case Enums.screenStatistics: return "Screens/Statistics.qml";
                 default: return "Screens/Placeholder.qml";
             }

@@ -187,7 +187,7 @@ Item {
             delegate: Text {
                 text: Language.t("action_" + modelData)
                 color: index === root.actionIndex ? colors.accent : colors.muted
-                font.pixelSize: PocketMetrics.titleSize
+                font.pixelSize: PocketMetrics.titleSize * 0.9
                 font.bold: index === root.actionIndex
                 font.family: SettingsManager.fontFamily
                 scale: index === root.actionIndex ? 1.1 : 1.0

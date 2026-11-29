@@ -45,6 +45,11 @@ QtObject {
     property bool showToolStatistics: false
     property bool showToolCalendar: false
     property bool showToolGallery: false
+    property bool showToolMyLists: true
+    property bool showListBacklog: true
+    property bool showListWishlist: true
+    property bool showListPlaying: true
+    property bool showListCompleted: true
 
     property string fxAnimations: "auto"
     property string fxShadows: "auto"
@@ -70,7 +75,8 @@ QtObject {
         "raCredentials": 1.0, "achievements": 1.0, "raGames": 1.0,
         "gallery": 1.0, "calendar": 1.0, "calendarDay": 1.0,
         "weather": 1.0, "weatherSettings": 1.0,
-        "metadataInspector": 1.0, "statistics": 1.0, "about": 1.0
+        "metadataInspector": 1.0, "statistics": 1.0, "about": 1.0,
+        "myLists": 1.0, "myListsGames": 1.0
     })
 
     readonly property var globalArtScales: ({
@@ -80,7 +86,7 @@ QtObject {
     readonly property var manualPresets: ({
         "tiny4x3": {
             fontScales: {
-                "home": 0.83, "library": 0.83,
+                "home": 0.70, "library": 0.83,
                 "systemNames": 0.60, "games": 0.60,
                 "all": 0.60,
                 "genreNames": 0.60, "genres": 0.60,
@@ -101,7 +107,8 @@ QtObject {
                 "calendar": 0.55, "calendarDay": 0.55,
                 "weather": 0.55, "weatherSettings": 0.55,
                 "metadataInspector": 0.55,
-                "statistics": 0.55, "about": 0.55
+                "statistics": 0.55, "about": 0.55,
+                "myLists": 0.70, "myListsGames": 0.55
             },
             artScales: { "gameLists": 0.50, "gameDetails": 0.50 },
             effects: {
@@ -115,7 +122,7 @@ QtObject {
         },
         "small4x3": {
             fontScales: {
-                "home": 1.33, "library": 1.20, "systemNames": 1.00,
+                "home": 1.20, "library": 1.20, "systemNames": 1.00,
                 "games": 0.60, "all": 0.70, "genreNames": 0.80,
                 "genres": 0.60, "developerNames": 0.80, "developers": 0.60,
                 "publisherNames": 0.80, "publishers": 0.60, "yearDecades": 1.20,
@@ -127,7 +134,8 @@ QtObject {
                 "raCredentials": 1.00, "achievements": 0.70, "raGames": 0.90,
                 "gallery": 0.90, "calendar": 0.65, "calendarDay": 0.65,
                 "weather": 0.65, "weatherSettings": 0.65, "metadataInspector": 0.75,
-                "statistics": 0.70, "about": 0.7
+                "statistics": 0.70, "about": 0.7,
+                "myLists": 1.00, "myListsGames": 0.60
             },
             artScales: { "gameLists": 0.90, "gameDetails": 0.90 }
         },
@@ -145,7 +153,8 @@ QtObject {
                 "raCredentials": 1.20, "achievements": 0.80, "raGames": 1.10,
                 "gallery": 1.10, "calendar": 1.00, "calendarDay": 1.00,
                 "weather": 0.85, "weatherSettings": 0.85, "metadataInspector": 1.00,
-                "statistics": 1.00, "about": 0.90
+                "statistics": 1.00, "about": 0.90,
+                "myLists": 1.20, "myListsGames": 1.10
             },
             artScales: { "gameLists": 1.20, "gameDetails": 1.20 }
         }
@@ -325,6 +334,8 @@ QtObject {
             case 18: return "metadataInspector";
             case 19: return "about";
             case 20: return "statistics";
+            case 21: return "myLists";
+            case 22: return "myListsGames";
             default: return "home";
         }
     }
@@ -538,6 +549,11 @@ QtObject {
             if (stored.showToolStatistics !== undefined) root.showToolStatistics = stored.showToolStatistics;
             if (stored.showToolCalendar !== undefined) root.showToolCalendar = stored.showToolCalendar;
             if (stored.showToolGallery !== undefined) root.showToolGallery = stored.showToolGallery;
+            if (stored.showToolMyLists !== undefined) root.showToolMyLists = stored.showToolMyLists;
+            if (stored.showListBacklog !== undefined) root.showListBacklog = stored.showListBacklog;
+            if (stored.showListWishlist !== undefined) root.showListWishlist = stored.showListWishlist;
+            if (stored.showListPlaying !== undefined) root.showListPlaying = stored.showListPlaying;
+            if (stored.showListCompleted !== undefined) root.showListCompleted = stored.showListCompleted;
             if (stored.fxParticles !== undefined) root.fxParticles = stored.fxParticles;
             if (stored.fxAnimations !== undefined) root.fxAnimations = stored.fxAnimations;
             if (stored.fxShadows !== undefined) root.fxShadows = stored.fxShadows;
@@ -591,7 +607,11 @@ QtObject {
             showToolStatistics: root.showToolStatistics,
             showToolCalendar: root.showToolCalendar,
             showToolGallery: root.showToolGallery,
-
+            showToolMyLists: root.showToolMyLists,
+            showListBacklog: root.showListBacklog,
+            showListWishlist: root.showListWishlist,
+            showListPlaying: root.showListPlaying,
+            showListCompleted: root.showListCompleted,
             fxParticles: root.fxParticles,
             fxAnimations: root.fxAnimations,
             fxShadows: root.fxShadows,

@@ -21,6 +21,8 @@ FocusScope {
         ];
         if (RetroAchievements.hasCredentials)
             items.push({ label: Language.t("tools_ra_library"), action: "ra_library" });
+        if (SettingsManager.showToolMyLists)
+            items.push({ label: Language.t("tools_my_lists"), action: "my_lists" });
         if (SettingsManager.showToolGallery)
             items.push({ label: Language.t("tools_gallery"), action: "gallery" });
         if (SettingsManager.showToolCalendar)
@@ -141,6 +143,8 @@ FocusScope {
                 NavigationManager.enterAbout();
             } else if (selected.action === "statistics") {
                 NavigationManager.enterStatistics();
+            } else if (selected.action === "my_lists") {
+                NavigationManager.enterMyLists();
             }
         }
     }

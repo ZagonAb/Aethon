@@ -84,7 +84,6 @@ QtObject {
 
         AppState.calendarSelectedDate = data.calendarSelectedDate || { y: 0, m: 0, d: 0 };
         AppState.cameFromCalendar = data.cameFromCalendar || false;
-
         AppState.galleryAssetKey = data.galleryAssetKey || "";
         AppState.galleryAssetTitle = data.galleryAssetTitle || "";
         AppState.galleryListIndex = data.galleryListIndex || 0;
@@ -123,6 +122,19 @@ QtObject {
 
         if (targetScreen === Enums.screenTools || targetScreen === Enums.screenSettings || targetScreen === Enums.screenSearch || targetScreen === Enums.screenRACredentials || targetScreen === Enums.screenAchievements || targetScreen === Enums.screenRAGames || targetScreen === Enums.screenWeather || targetScreen === Enums.screenWeatherSettings || targetScreen === Enums.screenStatistics) {
             NavigationManager.enterScreen(targetScreen);
+            root.restoring = false;
+            return;
+        }
+
+        if (targetScreen === Enums.screenMyLists) {
+            NavigationManager.enterScreen(Enums.screenMyLists);
+            root.restoring = false;
+            return;
+        }
+
+        if (targetScreen === Enums.screenListGames) {
+            AppState.currentUserListId = data.currentUserListId || "";
+            NavigationManager.enterScreen(Enums.screenListGames);
             root.restoring = false;
             return;
         }
@@ -173,7 +185,9 @@ QtObject {
             }
 
             if (targetScreen === Enums.screenGameDetails) {
-                if (data.cameFromGallery === true) {
+                if (data.cameFromUserList === true) {
+                    root.restoreToGameDetailsFromList(data.currentUserListId || "", gameTitle, gameShortName, index);
+                } else if (data.cameFromGallery === true) {
                     root.restoreToGameDetailsFromGallery(gameTitle, gameShortName, index);
                 } else if (data.cameFromCalendar === true) {
                     root.restoreToGameDetailsFromCalendar(gameTitle, gameShortName, index);
@@ -195,6 +209,22 @@ QtObject {
         var match = root.findGameInList(all, gameTitle, gameShortName, savedIndex);
         if (!match.game) return;
         NavigationManager.enterGameFromGallery(match.game);
+    }
+
+    function restoreToGameDetailsFromList(listId, gameTitle, gameShortName, savedIndex) {
+        NavigationManager.enterScreen(Enums.screenTools);
+        NavigationManager.enterMyLists();
+        AppState.myListsSelectedId = listId;
+        NavigationManager.enterListGames(listId);
+        var resolved = UserLists.resolvedGames(listId);
+        var list = [];
+        for (var i = 0; i < resolved.length; i++) {
+            if (!resolved[i].orphan) list.push(resolved[i].game);
+        }
+        var match = root.findGameInList(list, gameTitle, gameShortName, savedIndex);
+        if (!match.game) return;
+        AppState.selectGame(match.game, match.index);
+        NavigationManager.enterGameDetails();
     }
 
     function restoreToGameDetailsFromCalendar(gameTitle, gameShortName, savedIndex) {
