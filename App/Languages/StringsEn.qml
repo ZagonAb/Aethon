@@ -356,6 +356,7 @@ QtObject {
         settings_clear_gallery_cache_desc: "Forgets broken image links so the system checks them again.",
         settings_custom_theme_new: "+ Create Custom Theme",
         settings_custom_theme_delete: "Delete Custom Theme",
+        settings_gradient_background: "Gradient Background",
         settings_custom_theme_delete_confirm: "Press {accept} to confirm",
         settings_custom_theme_hint: "{up}{down}: channel | {left}{right}: value | {prev}{next}: R-G-B | {accept}: accept | {cancel}: cancel",
         settings_custom_theme_edit: "Edit Current Theme",

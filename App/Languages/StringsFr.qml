@@ -306,6 +306,8 @@ QtObject {
         settings_screen_longplays_games: "Les plus joués (Jeux)",
         settings_screen_gallery: "Galerie (Listes)",
 
+        settings_gradient_background: "Fond dégradé",
+
         settings_art_sizes_label: "Taille de l'illustration",
         settings_art_game_lists: "Toutes les listes de jeux",
         settings_art_game_details: "Détails du jeu",

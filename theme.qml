@@ -39,9 +39,9 @@ FocusScope {
 
     readonly property var colors: SettingsManager.getCurrentColors()
 
-    Rectangle {
+    ScreenBackground {
         anchors.fill: parent
-        color: colors.bg
+        dimWhenParticles: false
     }
 
     Loader {

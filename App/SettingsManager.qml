@@ -23,6 +23,8 @@ QtObject {
     property bool showHomeContinue: false
     property bool showHomeRandomCard: false
     property bool showSystemIcons: false
+    property bool gradientBackground: false
+    readonly property real gradientStrength: 0.40
     property real galleryVideoVolume: 0.25
 
     property string artPreferenceGameLists: "auto"
@@ -562,6 +564,7 @@ QtObject {
             if (stored.fxMarquee !== undefined) root.fxMarquee = stored.fxMarquee;
             if (stored.fxBackgroundEffect !== undefined) root.fxBackgroundEffect = stored.fxBackgroundEffect;
             if (stored.fxBackgroundAlpha !== undefined) root.fxBackgroundAlpha = stored.fxBackgroundAlpha;
+            if (stored.gradientBackground !== undefined) root.gradientBackground = stored.gradientBackground === true;
         }
 
         var customStored = api.memory.get("aethon.customThemes");
@@ -619,7 +622,8 @@ QtObject {
             fxRoundedCorners: root.fxRoundedCorners,
             fxMarquee: root.fxMarquee,
             fxBackgroundEffect: root.fxBackgroundEffect,
-            fxBackgroundAlpha: root.fxBackgroundAlpha
+            fxBackgroundAlpha: root.fxBackgroundAlpha,
+            gradientBackground: root.gradientBackground
         };
 
         api.memory.set("aethon.settings", obj);

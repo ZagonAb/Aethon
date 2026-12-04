@@ -96,7 +96,7 @@ FocusScope {
     readonly property int currentDayCount: root.currentDayGames.length
     readonly property bool isWide: ResponsiveManager.aspectProfile !== Enums.profileSquare
 
-    Rectangle { anchors.fill: parent; color: colors.bg; opacity: EffectsManager.particlesEnabled ? 0.5 : 1.0 }
+    ScreenBackground { anchors.fill: parent }
 
     function getDateTitle() {
         return Language.formatDate(root.selDate.y, root.selDate.m, root.selDate.d);

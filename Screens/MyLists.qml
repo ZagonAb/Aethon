@@ -195,7 +195,7 @@ FocusScope {
         root._closeNewDialog();
     }
 
-    Rectangle { anchors.fill: parent; color: root.colors.bg; opacity: EffectsManager.particlesEnabled ? 0.5 : 1.0 }
+    ScreenBackground { anchors.fill: parent }
 
     ListView {
         id: selectorList

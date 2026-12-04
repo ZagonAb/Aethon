@@ -398,6 +398,8 @@ QtObject {
         metadata_art_system: "Fallback del sistema",
         metadata_art_none: "Ninguno",
 
+        settings_gradient_background: "Fondo degradado",
+
         metadata_field_title: "Título",
         metadata_field_summary: "Sinopsis",
         metadata_field_description: "Descripción",

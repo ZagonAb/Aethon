@@ -120,7 +120,7 @@ FocusScope {
         listView.positionViewAtIndex(i, ListView.Contain);
     }
 
-    Rectangle { anchors.fill: parent; color: colors.bg; opacity: EffectsManager.particlesEnabled ? 0.5 : 1.0 }
+    ScreenBackground { anchors.fill: parent }
 
     Item {
         id: pageHeader

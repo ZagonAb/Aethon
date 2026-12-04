@@ -176,6 +176,8 @@ QtObject {
         settings_lists_playing: "Mostra PLAYING",
         settings_lists_completed: "Mostra COMPLETED",
 
+        settings_gradient_background: "Sfondo sfumato",
+
         ra_searching: "🏆 Ricerca su RetroAchievements…",
         ra_no_achievements: "🏆 Nessun obiettivo su RetroAchievements",
         ra_not_found: "🏆 Non trovato su RetroAchievements",

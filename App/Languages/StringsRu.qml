@@ -33,6 +33,8 @@ QtObject {
         action_trophies: "ТРОФЕИ",
         years_unknown: "НЕИЗВЕСТНО",
 
+        settings_gradient_background: "Градиентный фон",
+
         nav_home: "ГЛАВНАЯ",
         nav_library: "БИБЛИОТЕКА",
         nav_memories: "ВОСПОМИНАНИЯ",

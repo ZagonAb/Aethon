@@ -128,6 +128,7 @@ FocusScope {
             { key: "createCustomTheme", labelKey: "settings_custom_theme_new", type: "action" },
             { key: "editCustomTheme", labelKey: "settings_custom_theme_edit", type: "action" },
             { key: "deleteCustomTheme", labelKey: "settings_custom_theme_delete", type: "action" },
+            { key: "gradientBackground", labelKey: "settings_gradient_background", type: "boolean", default: false },
             { key: "language", labelKey: "settings_language_label", type: "choice",
                 choices: langs.map(function(l) { return l.code; }), default: "en" },
             { key: "splashStyle", labelKey: "settings_splash_label", type: "choice",
@@ -767,7 +768,7 @@ FocusScope {
 
     readonly property var colors: SettingsManager.getCurrentColors()
 
-    Rectangle { anchors.fill: parent; color: colors.bg; opacity: EffectsManager.particlesEnabled ? 0.5 : 1.0 }
+    ScreenBackground { anchors.fill: parent }
 
     Column {
         anchors.fill: parent

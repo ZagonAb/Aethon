@@ -33,6 +33,8 @@ QtObject {
         action_trophies: "TROFÉUS",
         years_unknown: "DESCONHECIDO",
 
+        settings_gradient_background: "Fundo em degradê",
+
         nav_home: "INÍCIO",
         nav_library: "BIBLIOTECA",
         nav_memories: "MEMÓRIAS",

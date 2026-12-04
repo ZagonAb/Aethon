@@ -230,7 +230,7 @@ FocusScope {
         }
     }
 
-    Rectangle { anchors.fill: parent; color: colors.bg; opacity: EffectsManager.particlesEnabled ? 0.5 : 1.0 }
+    ScreenBackground { anchors.fill: parent }
 
     Loader {
         id: layoutLoader

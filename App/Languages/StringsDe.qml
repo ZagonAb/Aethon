@@ -357,6 +357,7 @@ QtObject {
         settings_clear_gallery_cache_desc: "Vergisst defekte Bildlinks, damit das System sie erneut prüft.",
         settings_custom_theme_new: "+ Eigenes Thema erstellen",
         settings_custom_theme_delete: "Eigenes Thema löschen",
+        settings_gradient_background: "Farbverlauf-Hintergrund",
         settings_custom_theme_delete_confirm: "{accept} zum Bestätigen",
         settings_custom_theme_edit: "Aktuelles Thema bearbeiten",
         settings_custom_theme_new_title: "NEUES THEMA",

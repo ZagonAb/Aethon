@@ -29,3 +29,4 @@ singleton StringsFr 1.0 Languages/StringsFr.qml
 singleton StringsPt 1.0 Languages/StringsPt.qml
 singleton StringsRu 1.0 Languages/StringsRu.qml
 singleton StringsIt 1.0 Languages/StringsIt.qml
+ScreenBackground 1.0 ScreenBackground.qml
