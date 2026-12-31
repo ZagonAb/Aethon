@@ -107,13 +107,23 @@ QtObject {
     readonly property var _activeEntry: entryFor(activeLabel) || entryFor(defaultLabel)
     property string activeFamily: "Roboto"
 
+    property url _activeSource: ""
+
+    function _syncSource() {
+        var e = root._activeEntry;
+        if (e && e.file !== "") root._activeSource = root._urlFor(e);
+    }
+
     property FontLoader _activeLoader: FontLoader {
-        source: root._urlFor(root._activeEntry)
+        source: root._activeSource
         onStatusChanged: root._refreshActive()
         onNameChanged: root._refreshActive()
     }
 
-    on_ActiveEntryChanged: _refreshActive()
+    on_ActiveEntryChanged: {
+        _syncSource();
+        _refreshActive();
+    }
 
     function _refreshActive() {
         var e = root._activeEntry;
@@ -150,5 +160,8 @@ QtObject {
             _pixelSource = _urlFor(entryFor(defaultLabel));
     }
 
-    Component.onCompleted: _refreshActive()
+    Component.onCompleted: {
+        _syncSource();
+        _refreshActive();
+    }
 }
